@@ -68,7 +68,7 @@ ICs = np.zeros(13)
 for i in range(0,13):
     ICs[i] = float(lines[2+i])
 NUMACTUATORS = int(lines[38])
-print(NUMACTUATORS)
+#print('NUMBER of ACTUATORS = ',NUMACTUATORS)
 MASS = float(lines[39+2*NUMACTUATORS])
 Ixx = float(lines[39+2*NUMACTUATORS+1])
 Iyy = float(lines[39+2*NUMACTUATORS+2])
@@ -77,7 +77,7 @@ Ixy = float(lines[39+2*NUMACTUATORS+4])
 Ixz = float(lines[39+2*NUMACTUATORS+5])
 Iyz = float(lines[39+2*NUMACTUATORS+6])
 I = np.asarray([[Ixx,Ixy,Ixz],[Ixy,Iyy,Iyz],[Ixz,Iyz,Izz]])
-print(MASS,I)
+#print(MASS,I)
 
 ##NOW THE CONFIG FILE NAME
 config_file_name = 'libraries/V_' + VEHICLE + '/Input_Files/Config.txt'

@@ -47,19 +47,14 @@ void forces::ForceMoment(double time,MATLAB state,MATLAB statedot,MATLAB pwm_out
   
   //Calculate Forces
   double force_max = 85;
-  double s = 0.007681;
-  double dpwm = (motor-STICK_MID);
-  //printf("dpwm = %lf \n",dpwm);
-  double dsteer = (steering - STICK_MID);
-  double steer_angle = 45*PI/180.0 * dsteer / (STICK_MAX - STICK_MID);
-  force = copysign(1.0,dpwm)*force_max*(1-exp(-s*fabs(dpwm)));
+  force = 2*force_max*(motor-STICK_MID) / (STICK_MAX-STICK_MID);
   //printf("FORCE = %lf \n",force);
-  double xforce = force - 7.65*u;    //Modified to reflect 'Car' requirements
+  double xforce = force - 10*u;    //Modified to reflect 'Car' requirements
   //printf("xforce = %lf \n",xforce);
-  double yforce = -10.0*v + 0.0*steer_angle;  //Modified to reflect 'Car' requirements
+  double yforce = -10.0*v; 
 
   //Calculate Moments
-  double Nmoment = 75*(steer_angle-0.4*r);
+  double Nmoment = 2*60*(steering-STICK_MID)/(STICK_MAX-STICK_MID)-30.0*r;
   
   //Forces
   FB.plus_eq1(1,1,xforce);

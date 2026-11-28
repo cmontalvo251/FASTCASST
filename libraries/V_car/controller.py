@@ -105,7 +105,7 @@ class CONTROLLER():
 
     def heading_loop(self,rpy,g):
         """Heading control proportional feedback loop."""
-        kp = 2.5*np.pi/180.0
+        kp = 0.25*np.pi/180.0
         heading = rpy[2] #In degrees
         dheading = self.delpsi(heading * math.pi / 180.0, self.heading_command * math.pi / 180.0)*180.0/math.pi
         #print(heading,self.heading_command,dheading)
@@ -126,8 +126,8 @@ class CONTROLLER():
         self.velocity_command = 10.0
         velocityerror = self.velocity_command - u
 
-        kp = 60.0/500.0
-        ki = 20.0/500.0
+        kp = 6.0/500.0
+        ki = 2.0/500.0
 
         self.throttle = kp * velocityerror + ki * self.velocityint
         self.throttle = min(max(self.throttle,0),1)

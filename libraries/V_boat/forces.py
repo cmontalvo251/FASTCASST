@@ -30,18 +30,16 @@ class FORCES():
 
         # Calculate Forces
         force_max = 85.0 #to make boat go faster
-        s = 0.007681
-        dpwm = 500*(motor1+motor2)/2.0
-        dsteer = 500*(motor1-motor2)
-
-        steer_angle = (45.0 * np.pi / 180.0) * dsteer / 500.0
-        force = np.sign(dpwm) * force_max * (1.0 - np.exp(-s * abs(dpwm)))
-        xforce = force - 7.65 * u
-        yforce = -10.0 * v + 0.0 * steer_angle
+        force1 = force_max*motor1
+        force2 = force_max*motor2
+        force = force1 + force2
+        xforce = force - 10 * u
+        yforce = -10.0 * v
         zforce = 0.0 #Since there's no gravity
 
         # Calculate Moments
-        Nmoment = 75.0 * (steer_angle - 0.4 * r)
+        width = 0.714
+        Nmoment = (force1-force2)*width/2 - 30.0 * r
 
         # Populate Forces
         Force[0] += xforce

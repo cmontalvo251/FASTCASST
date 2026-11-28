@@ -30,17 +30,12 @@ class FORCES():
 
         # Calculate Forces
         force_max = 85.0 #to make vehicle go faster
-        s = 0.007681
-        dpwm = 500*(motor - 0)
-        dsteer = 500*(steering - 0)
-
-        steer_angle = (45.0 * np.pi / 180.0) * dsteer / 500.0
-        force = np.sign(dpwm) * force_max * (1.0 - np.exp(-s * abs(dpwm)))
-        xforce = force - 7.65 * u
-        yforce = -10.0 * v + 0.0 * steer_angle
+        force = force_max * motor
+        xforce = force - 10 * u
+        yforce = -10.0 * v
 
         # Calculate Moments
-        Nmoment = 75.0 * (steer_angle - 0.4 * r)
+        Nmoment = 60.0*steering - 30.0* r
 
         # Populate Forces
         Force[0] += xforce

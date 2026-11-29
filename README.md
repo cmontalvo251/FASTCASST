@@ -25,7 +25,9 @@ The UART port is used for Serial communication to a ground station computer. The
 
 # VERSION 12.0 
 
-Version 10.0 - First deployment of FAST-CASST only supported on Ubuntu Linux
+Versions 1-10.0 - This software was first developed at the Georgia Institute of Technology by Dr. Carlos Montalvo. The OpenGL viewer and many of the supporting matrix multiplication functions were written then from 2008-2014. Dr. Montalvo began working on pieces of the FAST-CASST software around 2018 for multicopter work before porting it to a general ecosystem of aerospace vehicles. During COVID Dr. Montalvo rewrote the entire physics engine and time keeping algorithms and wrote the first version of FASTKit with Maxwell Cobar in 2022. Over the next 4 years Dr. Montalvo and many students acknowledged in the source code have made FAST-CASST what it is today. 
+
+Version 10.0 - First deployment of FAST-CASST only supported on Ubuntu Linux 
 Version 11.0 - Added extra vehicles
 Version 11.5 - Includes support for FASTPy (SIMONLY and SIL) on Windows
 Version 12.0 - Includes support for FAST++ on Windows and FASTPy on Mac (SIMONLY and SIL)
@@ -118,9 +120,21 @@ Once you have those modules installed you can run fast.py in Spyder using the co
 
 On Windows you need to use Powershell to install Windows Subsystem for Linux (WSL). Open Powershell and run the following command.
 
-C:\> wsl --install
+C:\> wsl.exe --install
 
-Once you have WSL installed and working you can open WSL and proceed with the C++ Installation and Run below as the commands in WSL are almost identical to Linux.
+Once you have WSL installed and working you can open WSL and proceed with the C++ Installation and Run below as the commands in WSL are almost identical to Linux. We do recommend getting git inside your WSL so that you can git clone the FAST-CASST directory directly from WSL. You then need to install Python inside WSL using apt install commands
+
+$ sudo apt install python3
+
+as well as pip3
+
+$ sudo apt install pip
+
+Note you may need to install some Python packages and those are done just like Linux in WSL via
+
+$ pip3 install numpy 
+
+Whenever you need a specific package you simply need to run the command above replacing numpy with whatever package is necessary. 
 
 # C++ Installation and Run (Linux and Windows(WSL))
 
@@ -169,6 +183,10 @@ Then copy or move the Python/pdf/pdf.py script into your FASTCASST working direc
 https::/www.github.com/cmontalvo251/Python.git/pdf/pdf.py
 
 and then download that file into your working directory. If you chose to download the whole repo into a separate folder you can add that new Python/pdf folder to your PYTHONPATH environment variables but this is different depending on the machine you're using. The directions for environment variables is shown below.
+
+Note on Linux and WSL you'll need evince
+
+$ sudo apt install evince
 
 # Adding PYTHONPATH Environment Variables (Linux)
 

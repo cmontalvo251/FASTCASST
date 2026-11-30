@@ -20,7 +20,7 @@ class CONTROLLER():
         self.altitude_prev = -999.0
         self.altitude_command = 50.0
         self.heading_command = 0.0
-        self.velocity_command = 15.0
+        self.velocity_command = 10.00
         self.velocityint = 0.0
         self.headingint = 0.0
         self.throttle = -1
@@ -81,7 +81,7 @@ class CONTROLLER():
                 self.altitude_loop(baro)
             if self.CONTROLMODE >= 2:
                 if self.velocity_command == -99.0:
-                    self.velocity_command = 15.0
+                    self.velocity_command = 10.00
                 self.velocity_loop(gps_llh)
             if self.CONTROLMODE >= 1:
                 if self.roll_command == -99.0:

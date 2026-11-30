@@ -189,25 +189,47 @@ if norm > REARTH:
         STICK_MAX = 2016.
         STICK_MID = 1500.
         STICK_MIN = 992.
-    dOmega_max = 10.
-    dPWM = (STICK_MAX-STICK_MIN)
-    IpwmC = (dOmega_max/dPWM)
-    current_signals = model_data[istart_model:iend_model,36:39]
-    moments = (current_signals - STICK_MID)*IpwmC
+    magt_pwm_signals = model_data[istart_model:iend_model,36:39]
+    N = 84
+    A = 0.02
+    max_current = 0.04
+    current = 1000*2*max_current*(magt_pwm_signals - STICK_MID)/(STICK_MAX-STICK_MIN)
     fig = plt.figure()    
     plti = fig.add_subplot(1,1,1)
     #plti.plot(sense_time[istart_sense:iend_sense],control_signals)
     axis = ['L','M','N']
-    try:
-        for i in range(0,3):
-            plti.plot(model_time[istart_model:iend_model],moments[:,i],label=axis[i])
-    except:
-        pass
+    for i in range(0,3):
+        plti.plot(model_time[istart_model:iend_model],current[:,i],label=axis[i])
     plti.grid()
     plti.legend()
     plti.set_xlabel('Time (sec)')
     #plti.set_ylabel('Control Signals (us)')
-    plti.set_ylabel('MagT Moments (N-m)')
+    plti.set_ylabel('Current (mA)')
+    pp.savefig()
+
+    fig = plt.figure()    
+    plti = fig.add_subplot(1,1,1)
+    rw_pwm_signals = model_data[istart_model:iend_model,39:42]
+    RADRW = 0.042  # Radius of reaction wheel (m)
+    MAXMOMENT = 0.015  # Maximum momentum Nms
+    MASSRW = 0.13  # Mass of reaction wheel (kg)
+    MAXTORQUE = 0.004 #Torque (N-m)
+    Irw = (MASSRW / 2.0) * RADRW * RADRW
+    MAXACCEL = MAXTORQUE / Irw
+    MAXOMEGA = MAXMOMENT / Irw
+    #print('TEST = ',1000*2*MAXTORQUE*(STICK_MAX - STICK_MID)/(STICK_MAX-STICK_MIN))
+    #print('TEST=',np.max(np.max(rw_pwm_signals)))
+    moments = 1000*2*MAXTORQUE*(rw_pwm_signals - STICK_MID)/(STICK_MAX-STICK_MIN)
+    #print('TESTMOM=',np.max(np.max(moments)))
+    #plti.plot(sense_time[istart_sense:iend_sense],control_signals)
+    axis = ['L','M','N']
+    for i in range(0,3):
+        plti.plot(model_time[istart_model:iend_model],moments[:,i],label=axis[i])
+    plti.grid()
+    plti.legend()
+    plti.set_xlabel('Time (sec)')
+    #plti.set_ylabel('Control Signals (us)')
+    plti.set_ylabel('RW Torque (mN-m)')
     pp.savefig()
 
     senseX = sense_data[istart_sense:iend_sense,1]

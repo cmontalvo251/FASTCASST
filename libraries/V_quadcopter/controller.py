@@ -198,7 +198,7 @@ class CONTROLLER():
             kd = 100.0 / 200.0
             self.velocity_command_X = kp * distanceBodyX + kd * self.distance_dot_X
             self.velocity_command_Y = kp * distanceBodyY + kd * self.distance_dot_Y
-            topSpeed = 10.0
+            topSpeed = 10.00
             self.velocity_command_X = min(max(self.velocity_command_X, 0.0), topSpeed)
             self.velocity_command_Y = min(max(self.velocity_command_Y, 0.0), topSpeed)
             self.yaw_command = headingToTarget #make sure we're still pointing at waypoint

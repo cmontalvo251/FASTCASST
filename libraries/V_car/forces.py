@@ -37,7 +37,7 @@ class FORCES():
         r = state[12]
 
         # Calculate Forces
-        force_max = 50.0
+        force_max = 85.0
         s = 0.007681
         dpwm = 500*(motor - 0)
         dsteer = 500*(steering - 0)

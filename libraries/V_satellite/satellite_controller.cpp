@@ -131,7 +131,7 @@ void controller::loop(double currentTime,int rx_array[],MATLAB sense_matrix) {
     //pqr.disp();
     //Convert to (rad/s) 
     pqr.mult_eq(PI/180.0);
-    if (pqr.norm() < 1.0) { //0.1 rad per second is around 5.7 deg/s
+    if (pqr.norm() < 0.1) { //0.1 rad per second is around 5.7 deg/s
       //Defaults already set for magTs so just leave those blank
       //pqr.disp();
       //printdouble(pqr.norm(),"PQR Norm = ");
@@ -142,11 +142,23 @@ void controller::loop(double currentTime,int rx_array[],MATLAB sense_matrix) {
       //Mdesired = -KD*(pqrcommand - pqrNav)
       //For now let's assume pqrcommand = 0
       desired_moments.overwrite(pqr);
-      double KD = -0.1;
+      double KD = -0.001;
+      //printf("PQR");
+      //pqr.disp();
       desired_moments.mult_eq(KD);
+      //printf("DESIRED TORQUE");
+      //desired_moments.disp();
       //Then we convert the desired moments to the PWM commands
-      desired_moments.mult_eq(1/Irw);
+      double MAXACCEL = MAXTORQUE/Irw;
+      //printdouble(MAXACCEL,"MAXACCEL");
+      desired_moments.mult_eq(1.0/Irw);
+      //printf("DESIRED ANGULAR ACCEL");
+      //desired_moments.disp();
+      desired_moments.mult_eq((STICK_MAX-STICK_MIN)/(2*MAXACCEL));
       desired_moments.plus_eq(OUTMID);
+      //printf("DESIRED PWM SIGNAL");
+      //desired_moments.disp();
+      //PAUSE();
       //And then place those in the control matrix
       control_matrix.vecset(4,6,desired_moments,1);
       return;
@@ -157,9 +169,11 @@ void controller::loop(double currentTime,int rx_array[],MATLAB sense_matrix) {
     //mxyz.disp();
     //mu_ideal = k*(omega cross B)
     desired_moments.cross(pqr,mxyz);
+    double KMAG = 1e5;
     desired_moments.mult_eq(KMAG);
     //Convert to currents
-    desired_moments.mult_eq(1.0/(NUMTURNS*AREA));
+    //Then convert to PWM pulse
+    desired_moments.mult_eq((STICK_MAX-STICK_MIN)/(2*MAXCURRENT*(NUMTURNS*AREA)));
     desired_moments.plus_eq(OUTMID);
     //send to ctlcomms (but might not be 3 actuators)
     for (int i = 0;i<NUMTORQUERS;i++) { //NUMSIGNALS is set in params.h

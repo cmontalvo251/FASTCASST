@@ -1,4 +1,4 @@
-100.0	!Final Integration time 
+250.0	!Final Integration time 
 0.1 	!Integration rate // seconds
 0.0	!Initial X Position (m) ///Sixdof Model with quaternions
 0.0	!Initial Y Position (m)
@@ -49,10 +49,10 @@
 1500  	!Initial Condition of Actuator 1 RW
 1500  	!Initial Condition of Actuator 2 RW
 1500    !Initial Condition of Actuator 3 RW
-3.0	!Mass (kg)
-0.005 !Ixx (kg-m^2)
-0.011 !Iyy(kg-m^2)
-0.011 !Izz(kg-m^2)
+2.6	!Mass (kg)
+0.0108 !Ixx (kg-m^2)
+0.0108 !Iyy(kg-m^2)
+0.0043 !Izz(kg-m^2)
 0.000    !Ixy (kg-m^2)
 0.000    !Ixz (kg-m^2)
 0.000    !Iyz (kg-m^2)

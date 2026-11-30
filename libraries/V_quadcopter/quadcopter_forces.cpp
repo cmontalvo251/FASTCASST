@@ -11,51 +11,36 @@ forces::forces() {
   torque_motors.zeros(NUMMOTORS,1,"Torque Motors");
 
   //Quadcopter Aerodynamic Parameters
-  double thrust_max = 0.4*GEARTH; //kilograms * gravity
   //Rotor Size
-  Rrotor = (9.5/12.0)/(2*3.28); //9.5 inch props to meters
+  Rrotor = (9.0/12.0)/(2*3.28); //9.5 inch props to meters
   //Area
   AREA = PI*pow(Rrotor,2.0);  //m^2
-  //Battery Size
-  double Voltage = 3.7*4; //4 Cell
-  //KV Rating
-  double KV = 950.0;
-  //angular velocity is
-  double omegaRPM = KV*Voltage;
-  double omegarads = omegaRPM*2.0*PI/180.0;
+  //Spin slope
+  double omegarads = 1250;
   spin_slope = omegarads/(STICK_MAX-STICK_MIN);
-  //printf("omegarads = %lf \n",omegarads);
-  
-  //These come from data sheets
-  //at a signal of
-  //double pwm_datapt = STICK_MID;
-  //thrust is
-  //double Tdatapt = 0.735*GEARTH/4.0; //Newtons to kg to lbf
-  	
-  //Compute Kt
-  //double dpwm = pwm_datapt - STICK_MIN;
-  //kt = Tdatapt/(dpwm*dpwm);
-  
-  //Angular Velocity computation
-  //double a = (omegaRPMdatapt*2*PI/60.0)/dpwm;
   
   //Compute ct and cq
-  ct = thrust_max/(0.5*RHOSLSI*AREA*pow(Rrotor*omegarads,2.0)); //.0335
+  ct = 0.0071;
   cq = pow(ct,3.0/2.0)/sqrt(2.0); 
   //printf("CT/CQ = %lf/%lf \n",ct,cq);
   //PAUSE();
 
-  //Distance from Cg to rotor - Changed to values from SUAM - 2/12/25 12:50pm
-  rx = 0.10115; //(9.0/12.0)/3.28; //meters
-  ry = 0.10115; //(9.0/12.0)/3.28; 
-  rz = 0.0508;  //0.0; 
+  //Distance from Cg to rotor
+  rx = 0.133; 
+  ry = 0.214;
 }
 
 void forces::compute_thrust_and_torque(MATLAB pwm_out) {
+  eta = 0;
+  int pm = 1;
+  OmegaR = 0;
   for (int i = 1;i<=NUMMOTORS;i++) {
     double omega = spin_slope*(pwm_out.get(i,1) - OUTMIN);
-    double thrust = 0.5*RHOSLSI*AREA*pow(omega*Rrotor,2.0)*ct;
-    double torque = 0.5*RHOSLSI*AREA*pow(omega*Rrotor,2.0)*Rrotor*cq;
+    eta += omega*Rrotor;
+    OmegaR += pm*omega;
+    pm*=-1;
+    double thrust = RHOSLSI*AREA*pow(omega*Rrotor,2.0)*ct;
+    double torque = RHOSLSI*AREA*pow(omega*Rrotor,2.0)*Rrotor*cq;
     thrust_motors.set(i,1,thrust);
     torque_motors.set(i,1,torque);
   }
@@ -81,6 +66,16 @@ void forces::ForceMoment(double time,MATLAB state,MATLAB statedot,MATLAB pwm_out
   //Thrust on the body is simply the total thrust
   double thrust = thrust_motors.sum();
   //printf("thrust = %lf \n",thrust);
+  double u = state.get(8,1);
+  double v = state.get(9,1);
+  double fxdrag = 0;
+  double fydrag = 0;
+  if (eta != 0) {
+    fxdrag = -thrust*((A1C/eta+dx)*u-A1S*v);
+    fydrag = -thrust*((A1S/eta)*u+(A1C/eta+dy)*v);
+  }
+  FB.set(1,1,fxdrag);
+  FB.set(2,1,fydrag);
   FB.set(3,1,-thrust);
 
   //Torque is a bit more complex
@@ -124,8 +119,10 @@ void forces::ForceMoment(double time,MATLAB state,MATLAB statedot,MATLAB pwm_out
   double roll_torque_bottom = (motor_upper_left_bottom+motor_lower_left_bottom)*ry - (motor_upper_right_bottom+motor_lower_right_bottom)*ry;
   double pitch_torque_bottom = (motor_upper_left_bottom+motor_upper_right_bottom)*rx - (motor_lower_right_bottom+motor_lower_left_bottom)*rx;
   
-  MB.set(1,1,roll_torque_bottom);
-  MB.set(2,1,pitch_torque_bottom);
+  double p = state.get(11,1);
+  double q = state.get(12,1);
+  MB.set(1,1,roll_torque_bottom + Ir*OmegaR*q);
+  MB.set(2,1,pitch_torque_bottom - Ir*OmegaR*p);
 
   //MB.disp();
   //FB.disp();

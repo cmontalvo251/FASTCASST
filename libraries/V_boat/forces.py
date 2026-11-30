@@ -6,14 +6,6 @@ class FORCES():
         ##Define mass properties
         self.mass = mass
         self.I = I
-        #self.mass = 1.0
-        #Ixx = 1.0
-        #Iyy = 2.0
-        #Izz = 3.0
-        #Ixz = 0.0
-        #Ixy = 0.0
-        #Iyz = 0.0
-        #self.I = np.asarray([[Ixx,Ixy,Ixz],[Ixy,Iyy,Iyz],[Ixz,Iyz,Izz]])
 
     def ForceMoment(self,time,state,commands):
         Force = np.asarray([0,0,0])
@@ -37,19 +29,17 @@ class FORCES():
         r = state[12]
 
         # Calculate Forces
-        force_max = 50.0
-        s = 0.007681
-        dpwm = 500*(motor1+motor2)/2.0
-        dsteer = 500*(motor1-motor2)
-
-        steer_angle = (45.0 * np.pi / 180.0) * dsteer / 500.0
-        force = np.sign(dpwm) * force_max * (1.0 - np.exp(-s * abs(dpwm)))
-        xforce = force - 7.65 * u
-        yforce = -10.0 * v + 0.0 * steer_angle
+        force_max = 85.0 #to make boat go faster
+        force1 = force_max*motor1
+        force2 = force_max*motor2
+        force = force1 + force2
+        xforce = force - 10 * u
+        yforce = -10.0 * v
         zforce = 0.0 #Since there's no gravity
 
         # Calculate Moments
-        Nmoment = 75.0 * (steer_angle - 0.4 * r)
+        width = 0.714
+        Nmoment = (force1-force2)*width/2 - 30.0 * r
 
         # Populate Forces
         Force[0] += xforce

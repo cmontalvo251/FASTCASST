@@ -10,34 +10,22 @@ class FORCES:
         self.KMAG = 67200
         self.NUMTURNS = 84
         self.AREA = 0.02
-        self.MAXCURRENT = 0.12
+        self.MAXCURRENT = 0.04
         self.NUMTORQUERS = 3  # X, Y, Z active torquers
         self.NUMRWS = 3  # Reaction wheels
         self.RADRW = 0.042  # Radius of reaction wheel (m)
         self.MAXMOMENT = 0.015  # Maximum momentum Nms
         self.MASSRW = 0.13  # Mass of reaction wheel (kg)
         self.MAXTORQUE = 0.004  # Maximum Torque N-m
-
-        # Initialize 3x1 body force and moment vectors
-        self.omega_RWS = np.zeros(3)
-
-        # Parameters & Constants
-        self.dOmega_max = 10.0
-        self.dPWM = 2.0
-        self.IpwmC = self.dOmega_max / self.dPWM
-
-        self.prev_time = 0.0
         self.Irw = (self.MASSRW / 2.0) * self.RADRW * self.RADRW
         self.MAXACCEL = self.MAXTORQUE / self.Irw
         self.MAXOMEGA = self.MAXMOMENT / self.Irw
 
+        # Initialize 3x1 body force and moment vectors
+        self.omega_RWS = np.zeros(3)
+        self.prev_time = 0.0
         self.mass = mass
         self.I = I
-        #self.mass = 3.0	#!Mass (kg)
-        #self.Ixx = 0.005 # !Ixx (kg-m^2)
-        #self.Iyy = 0.011 #!Iyy(kg-m^2)
-        #self.Izz = 0.011 #!Izz(kg-m^2)
-        #self.I = np.asarray([[self.Ixx, 0.0, 0.0], [0.0,self.Iyy, 0.0], [0.0, 0.0, self.Izz]])
 
     def ForceMoment(self,time,state,commands,mag):
         """Calculates forces and moments for the satellite in the body frame."""
@@ -54,14 +42,14 @@ class FORCES:
         for i in range(3):
             if i < self.NUMTORQUERS:
                 pwm_offset = commands[i]
-                current = self.IpwmC * pwm_offset
+                current = self.MAXCURRENT * pwm_offset
                 MMTVEC[i] = current
             else:
                 MMTVEC[i] = 0.0
 
         # Saturation on current
         current_sum = np.sum(np.abs(MMTVEC))
-        if current_sum > self.MAXCURRENT:
+        if current_sum > self.MAXCURRENT*self.NUMTORQUERS:
             MMTVEC *= self.MAXCURRENT / current_sum
         MMTVEC *= self.AREA * self.NUMTURNS
 
@@ -84,7 +72,9 @@ class FORCES:
                 pwm_offset = 0.0
 
             # Convert PWM offset to angular acceleration (rad/s^2)
-            alfa = pwm_offset / self.dPWM * self.MAXACCEL
+            alfa = pwm_offset * self.MAXACCEL
+            if abs(alfa) > self.MAXACCEL:
+                alfa = np.sign(alfa)*self.MAXACCEL
 
             # Integrate angular velocity
             self.omega_RWS[rw_idx] += alfa * (time - self.prev_time)

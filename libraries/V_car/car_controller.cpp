@@ -150,7 +150,7 @@ void controller::WaypointLoop(MATLAB sense_matrix) {
     PRINTER = 0;
   }
   PRINTER+=1;
-  if (distance < 50) {
+  if (distance < 20) {
     printf("WAY (X,Y) = (%lf,%lf) GPS (X,Y) = %lf %lf HCOMM = %lf DIST = %lf \n",WAYPOINTS_X[WAYINDEX],WAYPOINTS_Y[WAYINDEX],X,Y,heading_command,distance);
     WAYINDEX += 1;
     if (WAYINDEX > NUMWAYPOINTS-1) {
@@ -160,7 +160,7 @@ void controller::WaypointLoop(MATLAB sense_matrix) {
 }
 
 void controller::HeadingLoop(MATLAB sense_matrix) {
-  double kp = 2.5;
+  double kp = 0.25;
   double heading = sense_matrix.get(6,1);
   //I think the wrap issue is here
   double dheading = -delpsi(heading*PI/180.0,heading_command*PI/180.0)*180.0/PI;
@@ -184,12 +184,12 @@ void controller::VelocityLoop(MATLAB sense_matrix) {
   //printf("------\n");
   //sense_matrix.disp();
   double u = sense_matrix.get(7,1);
-  velocity_command = 5;
+  velocity_command = 10;
   double velocityerror = velocity_command - u;
   //printf("Sense U = %lf \n",u);
   //printf("Velocity Error = %lf \n",velocityerror);
-  double kp = 60.0;
-  double ki = 20.0;
+  double kp = 6.0;
+  double ki = 2.0;
   throttle = OUTMID + kp*velocityerror + ki*velocityint;
   throttle = CONSTRAIN(throttle,OUTMIN,OUTMAX);
   //Integrate but prevent integral windup

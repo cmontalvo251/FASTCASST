@@ -9,8 +9,9 @@
 #   Tertiary Authors: Aramis Hoffmann (car.py)
 #   Kate Doiron (plane.py) Spring 2025
 #   Quaternary Author: Carlos Montalvo Fall 2025/Spring 2026/Fall 2026
-#   Quinary Author: Vinicius da Luz (mostly an undisclosed AI tool) Summer 2026 (car waypoint navigation)
-#   5th Author: Arian Sarhadi (Moving FASTPy to Windows) Fall 2026
+#   Quinary Author: Vinicius da Luz (mostly an undisclosed AI tool) Summer 2026
+#   5th Author: Arian Sarhadi (Moving FASTPy to Windows) Fall 2026 (Version 12.0)
+#   6th Author: Hatem Al-Saadi (Moved FASTPy to Mac) Fall 2026 (Version 12.0)
 #
 ################################################
 
@@ -67,7 +68,7 @@ ICs = np.zeros(13)
 for i in range(0,13):
     ICs[i] = float(lines[2+i])
 NUMACTUATORS = int(lines[38])
-print(NUMACTUATORS)
+#print('NUMBER of ACTUATORS = ',NUMACTUATORS)
 MASS = float(lines[39+2*NUMACTUATORS])
 Ixx = float(lines[39+2*NUMACTUATORS+1])
 Iyy = float(lines[39+2*NUMACTUATORS+2])
@@ -76,7 +77,7 @@ Ixy = float(lines[39+2*NUMACTUATORS+4])
 Ixz = float(lines[39+2*NUMACTUATORS+5])
 Iyz = float(lines[39+2*NUMACTUATORS+6])
 I = np.asarray([[Ixx,Ixy,Ixz],[Ixy,Iyy,Iyz],[Ixz,Iyz,Izz]])
-print(MASS,I)
+#print(MASS,I)
 
 ##NOW THE CONFIG FILE NAME
 config_file_name = 'libraries/V_' + VEHICLE + '/Input_Files/Config.txt'

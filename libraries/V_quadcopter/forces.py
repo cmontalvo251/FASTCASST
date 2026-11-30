@@ -12,45 +12,44 @@ class FORCES():
         #Math and inertia
         self.mass = mass
         self.I = I
-        #self.mass = 0.735 #!mass  (kg)
-        #Ixx = 0.0146 #!Ixx    (kg-m^2)
-        #Iyy = 0.0146 #!Iyy    (kg-m^2)
-        #Izz = 0.0285 #!Izz     (kg-m^2)
-        #self.I = np.asarray([[Ixx,0,0],[0,Iyy,0],[0,0,Izz]])
         
         # Motor arrays
         self.thrust_motors = np.zeros(self.NUMMOTORS)
         self.torque_motors = np.zeros(self.NUMMOTORS)
 
         # Quadcopter Aerodynamic Parameters
-        thrust_max = 0.4 * self.GEARTH
-        self.Rrotor = (9.5 / 12.0) / (2.0 * 3.28)
+        self.Rrotor = (9.0/ 12.0) / (2.0 * 3.28)
         self.AREA = self.PI * pow(self.Rrotor, 2.0)
+        self.Ir = 8.8e-5
         
-        Voltage = 3.7 * 4
-        KV = 950.0
-        omegaRPM = KV * Voltage
-        # Following C++ implementation exactly: omegaRPM * 2.0 * PI / 180.0
-        omegarads = omegaRPM * 2.0 * self.PI / 180.0
+        #Spin Slope
+        self.eta = 0
+        omegarads = 1250.0 
         self.spin_slope = omegarads / 2.0
+        self.OmegaR = 0
 
         # Compute ct and cq
-        self.ct = thrust_max / (0.5 * self.RHOSLSI * self.AREA * pow(self.Rrotor * omegarads, 2.0))
+        self.ct = 0.0071
         self.cq = pow(self.ct, 3.0 / 2.0) / math.sqrt(2.0)
 
         # Distance from CG to rotor
-        self.rx = 0.10115
-        self.ry = 0.10115
-        self.rz = 0.0508
+        self.rx = 0.133
+        self.ry = 0.214
         
         self.length = 1.0  # Used in Dryden model
 
     def compute_thrust_and_torque(self,commands):
         #print(commands)
+        self.eta = 0 
+        pm = 1
+        self.OmegaR = 0
         for i in range(self.NUMMOTORS):
             omega = self.spin_slope * (commands[i] + 1)
-            thrust = 0.5 * self.RHOSLSI * self.AREA * pow(omega * self.Rrotor, 2.0) * self.ct
-            torque = 0.5 * self.RHOSLSI * self.AREA * pow(omega * self.Rrotor, 2.0) * self.Rrotor * self.cq
+            self.eta += omega*self.Rrotor
+            self.OmegaR += omega*pm
+            pm*=-1
+            thrust = self.RHOSLSI * self.AREA * pow(omega * self.Rrotor, 2.0) * self.ct
+            torque = self.RHOSLSI * self.AREA * pow(omega * self.Rrotor, 2.0) * self.Rrotor * self.cq
             self.thrust_motors[i] = thrust
             self.torque_motors[i] = torque
         #print(self.thrust_motors)
@@ -68,6 +67,19 @@ class FORCES():
 
         # Thrust on the body is simply the total thrust (applied along the negative z-axis in body frame)
         thrust = np.sum(self.thrust_motors)
+        A1C = 0.01
+        dx = 0.01
+        A1S = 0.01
+        dy = 0.01
+        u = state[7]
+        v = state[8]
+        fxdrag = 0
+        fydrag = 0
+        if self.eta != 0:
+            fxdrag = -thrust*((A1C/self.eta+dx)*u-A1S*v);
+            fydrag = -thrust*((A1S/self.eta)*u+(A1C/self.eta+dy)*v);
+        Force[0] = fxdrag
+        Force[1] = fydrag
         Force[2] = -thrust
 
         # Extract individual motor forces (Converting 1-based C++ MATLAB indexing to 0-based Python indices)
@@ -91,7 +103,9 @@ class FORCES():
         pitch_torque_bottom = (motor_upper_left_bottom + motor_upper_right_bottom) * self.rx - (motor_lower_right_bottom + motor_lower_left_bottom) * self.rx
 
         # Set total roll and pitch moments
-        Moment[0] = roll_torque_bottom
-        Moment[1] = pitch_torque_bottom
+        p = state[10]
+        q = state[11]
+        Moment[0] = roll_torque_bottom + self.Ir*self.OmegaR*q
+        Moment[1] = pitch_torque_bottom - self.Ir*self.OmegaR*p
 
         return Force,Moment

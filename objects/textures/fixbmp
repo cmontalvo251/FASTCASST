@@ -2,6 +2,6 @@
 
 python3 -c '
 from PIL import Image
-img = Image.open("objects/textures/earth.bmp")
-img.save("objects/textures/earth.bmp", "BMP")
+img = Image.open("earth.bmp")
+img.save("earth.bmp", "BMP")
 '

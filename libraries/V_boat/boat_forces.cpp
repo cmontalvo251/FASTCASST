@@ -54,20 +54,19 @@ void forces::ForceMoment(double time,MATLAB state,MATLAB statedot,MATLAB pwm_out
   double EXT = 1.0;
   
   //Calculate Forces
-  double force_max = 50;
-  double s = 0.007681;
-  double dpwm = ((motor1+motor2)/2.0-STICK_MID);
-  force = copysign(1.0,dpwm)*force_max*(1-exp(-s*fabs(dpwm)));
-  double xforce = force - 2.65*u + EXT*uEXT;  
+  double force_max = 85; //to make boat go faster
+  double force1 = 2*force_max*(motor1 - STICK_MID)/(STICK_MAX-STICK_MIN);
+  double force2 = 2*force_max*(motor2 - STICK_MID)/(STICK_MAX-STICK_MIN);
+  force = force1 + force2;
+  double xforce = force - 10.0*u + EXT*uEXT;  
   double yforce = -10.0*v + EXT*vEXT;
-  double zforce = -10.0*w + EXT*wEXT;
+  double zforce = -10*0*w + EXT*wEXT;
 
   //Calculate Moments
-  double Lmoment = -75*0.4*p + EXT*pEXT;
-  double Mmoment = -75*0.4*q + EXT*qEXT;
-  double dsteer = ((motor1-motor2));
-  double steer_angle = 45*PI/180.0 * dsteer / (STICK_MAX - STICK_MID);
-  double Nmoment = 75*(steer_angle-0.4*r) + EXT*rEXT;
+  double Lmoment = -30*p + EXT*pEXT;
+  double Mmoment = -30*q + EXT*qEXT;
+  double width = 0.714;
+  double Nmoment = (force1-force2)*width/2 - 30.0*r + EXT*rEXT;
 
   //Forces
   FB.plus_eq1(1,1,xforce);

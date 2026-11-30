@@ -7,7 +7,7 @@ objects/boat.obj 	!First Object file - No spaces allowed!!
 5.000000		!Scale Factor of Position
 0               !X Offset (m)
 0               !Y offset (m)
-0               !Z offset (m)
+-32               !Z offset (m)
 0               !Roll offset (deg)
 0               !Pitch offset (deg)
 0               !Yaw Offset (deg)

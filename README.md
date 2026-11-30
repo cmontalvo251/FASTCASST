@@ -28,8 +28,11 @@ The UART port is used for Serial communication to a ground station computer. The
 Versions 1-10.0 - This software was first developed at the Georgia Institute of Technology by Dr. Carlos Montalvo. The OpenGL viewer and many of the supporting matrix multiplication functions were written then from 2008-2014. Dr. Montalvo began working on pieces of the FAST-CASST software around 2018 for multicopter work before porting it to a general ecosystem of aerospace vehicles. During COVID Dr. Montalvo rewrote the entire physics engine and time keeping algorithms and wrote the first version of FASTKit with Maxwell Cobar in 2022. Over the next 4 years Dr. Montalvo and many students acknowledged in the source code have made FAST-CASST what it is today. 
 
 Version 10.0 - First deployment of FAST-CASST only supported on Ubuntu Linux 
+
 Version 11.0 - Added extra vehicles
+
 Version 11.5 - Includes support for FASTPy (SIMONLY and SIL) on Windows
+
 Version 12.0 - Includes support for FAST++ on Windows and FASTPy on Mac (SIMONLY and SIL)
 
 For the Raspberry Pi, it is recommended to get the headless Emlid Raspbian version which is being shared freely on Google Drive in the event Emlid decides to remove their OS from the web: https://drive.google.com/file/d/1k8PEGZ0j2ep0suopJIldsSffiGqJmN30/view?usp=sharing

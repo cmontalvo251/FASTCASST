@@ -94,7 +94,7 @@ class CONTROLLER():
         GPSVAL = 60.0 * NM2FT * FT2M
         distance = math.sqrt(DLAT**2 + DLON**2)*GPSVAL
 
-        if distance < 5:
+        if distance < 8:
             print(f"WAY (LAT,LON) = ({self.WAYPOINTSLAT[self.WAYINDEX]},{self.WAYPOINTSLON[self.WAYINDEX]}) " f"GPS (LAT,LON) = {LAT} {LON} HCOMM = {self.heading_command} DIST = {distance}")
             self.WAYINDEX += 1
             if self.WAYINDEX > self.NUMWAYPOINTS - 1:
@@ -115,7 +115,7 @@ class CONTROLLER():
             dheading *= -1
         self.aileron = kp * dheading
         # Constrain aileron deflection
-        self.aileron = min(max(self.aileron, -1),1)
+        self.aileron = min(max(self.aileron, -0.85), 0.85)
 
     def velocity_loop(self,gps_llh):
         """PI speed controller."""
@@ -123,8 +123,8 @@ class CONTROLLER():
         self.velocity_command = 10.00
         velocityerror = self.velocity_command - u
 
-        kp = 60.0/500.0
-        ki = 20.0/500.0
+        kp = 0.18
+        ki = 0.06
 
         self.throttle = kp * velocityerror + ki * self.velocityint
         self.throttle = min(max(self.throttle,0),1)
@@ -132,5 +132,5 @@ class CONTROLLER():
         #print(self.throttle,u)
 
         # Anti-windup integration
-        if -1 < self.throttle < 1:
+        if 0.0 < self.throttle < 1.0:
             self.velocityint += self.elapsedTime * velocityerror

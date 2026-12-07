@@ -180,21 +180,43 @@ class CONTROLLER():
 
         #print(currentTime,self.PHASE,self.WAYINDEX,distanceToTarget,dheading)        
 
-        # Continuous 10 m/s waypoint tracking with direct corner transitions
-        self.yaw_command = headingToTarget
-        topSpeed = 10.00
-        if dheading > 25.0:
-            self.velocity_command_X = 2.0
+        if self.PHASE == 0:
+            ##POINT TO TARGET!!!
+            self.yaw_command = headingToTarget
+            self.velocity_command_X = 0.0
             self.velocity_command_Y = 0.0
-        else:
-            self.velocity_command_X = topSpeed
-            self.velocity_command_Y = min(max(0.5 * distanceBodyY, -4.0), 4.0)
-
-        if abs(distanceToTarget) < 8.0:
-            self.WAYINDEX += 1
-            if self.WAYINDEX > self.NUMWAYPOINTS - 1:
-                self.WAYINDEX = 0
-        return
+            #If we're not moving and pointing towards target proceed to phase 1
+            if dheading < 0.1 and abs(gps_llh.speed) < 0.1:
+                self.PHASE = 1
+            return
+        if self.PHASE == 1:
+            ##INCREASE SPEED TOWARDS TARGET!!!
+            ##Velocity PID
+            kp = 20.0 / 200.0
+            kd = 100.0 / 200.0
+            self.velocity_command_X = kp * distanceBodyX + kd * self.distance_dot_X
+            self.velocity_command_Y = kp * distanceBodyY + kd * self.distance_dot_Y
+            topSpeed = 10.00
+            self.velocity_command_X = min(max(self.velocity_command_X, 0.0), topSpeed)
+            self.velocity_command_Y = min(max(self.velocity_command_Y, 0.0), topSpeed)
+            self.yaw_command = headingToTarget #make sure we're still pointing at waypoint
+            #if we've arrived at the target move to phase 2
+            if abs(distanceToTarget) < 20:
+                self.PHASE = 2
+            return
+        if self.PHASE == 2:
+            ###STOP AND REMAIN POINTED IN THE SAME DIRECTION
+            self.velocity_command_X = 0.0
+            self.velocity_command_Y = 0.0
+            #self.yaw_command remains unchanged from previous PHASE
+            #Once we have stopped moving we can proceed to the next waypoint
+            #and PHASE 0
+            if abs(gps_llh.speed) < 0.1:
+                self.WAYINDEX+=1
+                if self.WAYINDEX > self.NUMWAYPOINTS - 1:
+                    self.WAYINDEX = 0
+                self.PHASE = 0
+            return
 
     def velocity_loop(self,rpy,gps_llh):
         """Velocity PI control loop."""
@@ -205,7 +227,7 @@ class CONTROLLER():
         v = -np.sin(yaw)*vx + np.cos(yaw)*vy
         velocityerrorX = self.velocity_command_X - u
         velocityerrorY = self.velocity_command_Y - v
-        kp = 2.0
+        kp = 2.5
         ki = 0.5
         self.pitch_command = -kp * velocityerrorX - ki * self.velocity_intX
         self.pitch_command = min(max(self.pitch_command, -35.0), 35.0)

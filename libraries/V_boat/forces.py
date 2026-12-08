@@ -33,7 +33,7 @@ class FORCES():
         force1 = force_max*motor1
         force2 = force_max*motor2
         force = force1 + force2
-        xforce = force - 6.0 * u
+        xforce = force - 5.0 * u
         yforce = -120.0 * v
         zforce = 0.0 #Since there's no gravity
 

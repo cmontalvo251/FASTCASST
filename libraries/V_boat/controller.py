@@ -102,11 +102,9 @@ class CONTROLLER():
 
     def heading_loop(self,rpy,g):
         """Heading control proportional feedback loop."""
-        kp = 2.5*np.pi/180.0
+        kp = 0.7*np.pi/180.0
         heading = rpy[2] #In degrees
         dheading = self.delpsi(heading * math.pi / 180.0, self.heading_command * math.pi / 180.0)*180.0/math.pi
-        #print(heading,self.heading_command,dheading)
-        #time.sleep(1.0)
         if dheading > 180:
             dheading -= 180
             dheading *= -1
@@ -115,7 +113,7 @@ class CONTROLLER():
             dheading *= -1
         self.aileron = kp * dheading
         # Constrain aileron deflection
-        self.aileron = min(max(self.aileron, -0.85), 0.85)
+        self.aileron = min(max(self.aileron, -1.0), 1.0)
 
     def velocity_loop(self,gps_llh):
         """PI speed controller."""

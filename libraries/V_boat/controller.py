@@ -94,7 +94,7 @@ class CONTROLLER():
         GPSVAL = 60.0 * NM2FT * FT2M
         distance = math.sqrt(DLAT**2 + DLON**2)*GPSVAL
 
-        if distance < 5:
+        if distance < 8:
             print(f"WAY (LAT,LON) = ({self.WAYPOINTSLAT[self.WAYINDEX]},{self.WAYPOINTSLON[self.WAYINDEX]}) " f"GPS (LAT,LON) = {LAT} {LON} HCOMM = {self.heading_command} DIST = {distance}")
             self.WAYINDEX += 1
             if self.WAYINDEX > self.NUMWAYPOINTS - 1:
@@ -102,11 +102,9 @@ class CONTROLLER():
 
     def heading_loop(self,rpy,g):
         """Heading control proportional feedback loop."""
-        kp = 2.5*np.pi/180.0
+        kp = 0.7*np.pi/180.0
         heading = rpy[2] #In degrees
         dheading = self.delpsi(heading * math.pi / 180.0, self.heading_command * math.pi / 180.0)*180.0/math.pi
-        #print(heading,self.heading_command,dheading)
-        #time.sleep(1.0)
         if dheading > 180:
             dheading -= 180
             dheading *= -1
@@ -115,7 +113,7 @@ class CONTROLLER():
             dheading *= -1
         self.aileron = kp * dheading
         # Constrain aileron deflection
-        self.aileron = min(max(self.aileron, -1),1)
+        self.aileron = min(max(self.aileron, -1.0), 1.0)
 
     def velocity_loop(self,gps_llh):
         """PI speed controller."""
@@ -123,8 +121,8 @@ class CONTROLLER():
         self.velocity_command = 10.00
         velocityerror = self.velocity_command - u
 
-        kp = 60.0/500.0
-        ki = 20.0/500.0
+        kp = 0.18
+        ki = 0.06
 
         self.throttle = kp * velocityerror + ki * self.velocityint
         self.throttle = min(max(self.throttle,0),1)
@@ -132,5 +130,5 @@ class CONTROLLER():
         #print(self.throttle,u)
 
         # Anti-windup integration
-        if -1 < self.throttle < 1:
+        if 0.0 < self.throttle < 1.0:
             self.velocityint += self.elapsedTime * velocityerror

@@ -29,9 +29,9 @@ class FORCES():
         r = state[12]
 
         # Calculate Forces
-        force_max = 85.0 #to make vehicle go faster
+        force_max = 85.0
         force = force_max * motor
-        xforce = force - 10 * u
+        xforce = force - 5.0 * u
         yforce = -10.0 * v
 
         # Calculate Moments

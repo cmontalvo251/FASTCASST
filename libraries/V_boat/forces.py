@@ -29,17 +29,17 @@ class FORCES():
         r = state[12]
 
         # Calculate Forces
-        force_max = 85.0 #to make boat go faster
+        force_max = 85.0
         force1 = force_max*motor1
         force2 = force_max*motor2
         force = force1 + force2
-        xforce = force - 10 * u
-        yforce = -10.0 * v
+        xforce = force - 5.0 * u
+        yforce = -120.0 * v
         zforce = 0.0 #Since there's no gravity
 
         # Calculate Moments
         width = 0.714
-        Nmoment = (force1-force2)*width/2 - 30.0 * r
+        Nmoment = (force1-force2)*width/2 - 14.0 * r
 
         # Populate Forces
         Force[0] += xforce
